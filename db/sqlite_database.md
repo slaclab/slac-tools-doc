@@ -76,18 +76,25 @@ export has been verified to contain 8,836 rows with unique element names:
 44 element names beginning `PMT`.
 
 When rebuilding `lcls_elements.sqlite3`, inactive rows are retained as well as
-active rows. The parser maps Oracle/CSV keywords to YAML types, including
+active rows. The UNDH LBLM names `LBLMH40A`, `LBLMH47A`, and `LBLMH47B` are
+present in the CSV and rebuilt element SQLite database and are emitted under
+`UNDH.lblms` by `db_to_yaml.build()`. They do not require a special
+`wire_area_metadata.yaml` merge. A no-hard-code regression test should compare
+all active LBLM and PMT-prefixed INST rows against generated YAML sections.
+
+The parser maps Oracle/CSV keywords to YAML types, including
 `LBLM -> lblm` and `INST -> pmt`. Device database rebuilding should retain
 all rows that satisfy the device parser's nonempty field and element-name
 rules; two colon-named active PMT rows have not been included in the current
 device builder because their fields are incomplete.
 
-Thirty-five `NONMAD` PMT rows in the web reference have Beampath values that
-are blank in the current Oracle export. Oracle metadata identifies
-`LCLS_ELEMENTS.BEAMPATH_NONMAD` and
-`V_LCLS_ELEMENTS_REPORT.BEAMPATH_NONMAD` as direct candidates. Verify those
-production values before considering package or in-memory mappings. This is an
-Oracle Beampath-source problem, not a SQLite schema problem.
+Thirty-five `NONMAD` PMT rows in the web reference had blank
+`V_BEAMPATH_ELEMENTS.beampath` values in the initial Oracle export. Oracle
+metadata identifies `LCLS_ELEMENTS.BEAMPATH_NONMAD`; production comparison
+confirmed `V_LCLS_ELEMENTS_REPORT.BEAMPATH_NONMAD` exactly matches all 35 web
+Beampath strings. The exporter now selects it for `NONMAD` rows and retains
+`V_BEAMPATH_ELEMENTS.beampath` for `MAD` rows. This is an exporter mapping
+problem, not a SQLite schema problem.
 
 ## `slac_db/package_data/lcls_elements.sqlite3`
 
